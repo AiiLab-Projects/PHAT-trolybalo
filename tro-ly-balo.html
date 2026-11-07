@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Balo Bạn Nhỏ — Trợ lý đồ đi học</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #23253a;
+      --muted: #82849a;
+      --purple: #7164e8;
+      --purple-dark: #5b4ed1;
+      --purple-soft: #f0efff;
+      --line: #eeedf4;
+      --paper: #fff;
+      --bg: #f6f7fb;
+      --green: #2da987;
+      font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 86% 4%, #eeebff 0, transparent 26rem),
+        var(--bg);
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid #aaa2ff;
+      outline-offset: 3px;
+    }
+
+    .page { width: min(1056px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 42px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 750; letter-spacing: -.3px; }
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--purple-soft);
+      font-size: 21px;
+    }
+    .local-label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 12px; }
+    .local-label::before { width: 7px; height: 7px; border-radius: 50%; background: #45bf98; content: ""; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      min-height: 183px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 29px 38px;
+      border-radius: 22px;
+      color: #fff;
+      background: linear-gradient(112deg, #7164e8 0%, #8475ed 62%, #9b8af2 100%);
+      box-shadow: 0 13px 32px #7164e824;
+    }
+    .hero::after {
+      position: absolute;
+      top: -99px;
+      right: 68px;
+      width: 310px;
+      height: 310px;
+      border: 1px solid #ffffff25;
+      border-radius: 50%;
+      box-shadow: 0 0 0 31px #ffffff0a, 0 0 0 65px #ffffff0a;
+      content: "";
+    }
+    .hero-copy { position: relative; z-index: 1; }
+    .hero-eyebrow { margin: 0 0 9px; color: #e4e0ff; font-size: 13px; font-weight: 600; }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); letter-spacing: -.8px; }
+    .hero-subtitle { margin: 10px 0 0; color: #f0edff; font-size: 14px; }
+    .hero-art { position: relative; z-index: 1; margin: 0 48px 0 20px; font-size: 67px; filter: drop-shadow(0 10px 8px #4334ad38); transform: rotate(-8deg); }
+
+    .weekbar { display: flex; align-items: center; justify-content: space-between; margin: 27px 0 13px; }
+    .week-nav { display: flex; align-items: center; gap: 13px; }
+    .week-nav h2 { min-width: 167px; margin: 0; font-size: 15px; font-weight: 700; text-align: center; }
+    .icon-button, .today-button {
+      display: grid;
+      height: 34px;
+      place-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      cursor: pointer;
+    }
+    .icon-button { width: 34px; color: #707186; font-size: 17px; }
+    .icon-button:hover, .today-button:hover { border-color: #c9c4fc; color: var(--purple-dark); }
+    .today-button { display: block; padding: 0 13px; color: var(--purple-dark); font-size: 12px; font-weight: 650; }
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
+    .day-button {
+      display: flex;
+      min-height: 64px;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      flex-direction: column;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+    .day-button:hover { background: #fff; transform: translateY(-1px); }
+    .day-button[aria-pressed="true"] { border-color: #e5e2ff; background: var(--purple-soft); color: var(--purple-dark); }
+    .day-label { font-size: 11px; font-weight: 600; }
+    .day-number { font-size: 17px; font-weight: 750; }
+    .day-button.is-today .day-number { text-decoration: underline; text-decoration-color: #b7afff; text-underline-offset: 4px; }
+
+    .content-grid { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); gap: 17px; margin-top: 21px; }
+    .card { min-width: 0; padding: 23px 24px; border: 1px solid #f0eff5; border-radius: 17px; background: var(--paper); box-shadow: 0 5px 20px #28284308; }
+    .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
+    .card-heading h2 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
+    .card-description { margin: 5px 0 17px; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .subject-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .subject-button {
+      display: flex;
+      min-height: 43px;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+      color: #55576d;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .subject-button:hover { border-color: #cfcafe; }
+    .subject-button[aria-pressed="true"] { border-color: #d7d2ff; background: #f6f5ff; color: var(--purple-dark); }
+    .subject-icon { font-size: 17px; }
+    .subject-name { overflow: hidden; font-size: 12px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+    .schedule-note { display: flex; gap: 8px; margin: 17px 0 0; padding: 11px 12px; border-radius: 10px; background: #faf9ff; color: #75738c; font-size: 11px; line-height: 1.5; }
+    .schedule-note span { flex: 0 0 auto; }
+
+    .checklist-card { padding-bottom: 18px; }
+    .checklist-heading { align-items: center; margin-bottom: 3px; }
+    .checklist-heading h2 { font-size: 17px; }
+    .progress-count { flex: 0 0 auto; padding: 6px 10px; border-radius: 20px; background: #eeefff; color: var(--purple-dark); font-size: 11px; font-weight: 750; }
+    .progress-track { overflow: hidden; height: 6px; margin: 13px 0 18px; border-radius: 8px; background: #f0eff5; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #7164e8, #54c9a1); transition: width .2s ease; }
+    .list-label { margin: 18px 0 7px; color: #9696a7; font-size: 10px; font-weight: 750; letter-spacing: .8px; text-transform: uppercase; }
+    .item-list { display: grid; gap: 2px; }
+    .packing-item { display: flex; min-height: 40px; align-items: center; gap: 10px; padding: 6px 3px; border-bottom: 1px solid #f4f3f7; cursor: pointer; }
+    .packing-item:last-child { border-bottom: 0; }
+    .packing-item input { width: 17px; height: 17px; flex: 0 0 auto; margin: 0; accent-color: var(--purple); cursor: pointer; }
+    .item-name { font-size: 13px; line-height: 1.4; }
+    .packing-item input:checked + .item-name { color: #a0a0ad; text-decoration: line-through; text-decoration-color: #bab9c4; }
+    .empty-state { padding: 16px 4px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .add-form { display: flex; gap: 8px; margin-top: 15px; }
+    .add-form input {
+      width: 100%;
+      min-width: 0;
+      height: 39px;
+      padding: 0 11px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 12px;
+    }
+    .add-form input::placeholder { color: #a0a0ae; }
+    .add-button { flex: 0 0 auto; padding: 0 13px; border: 0; border-radius: 10px; background: var(--purple); color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .add-button:hover { background: var(--purple-dark); }
+    .notice { min-height: 17px; margin: 10px 0 0; color: #a14c3a; font-size: 11px; }
+    .footer-note { margin: 18px 0 0; color: #9292a2; font-size: 11px; text-align: center; }
+
+    @media (max-width: 680px) {
+      .page { width: min(100% - 28px, 520px); padding-top: 18px; }
+      .topbar { margin-bottom: 20px; }
+      .hero { min-height: 159px; padding: 23px 22px; border-radius: 17px; }
+      .hero-art { margin-right: 17px; font-size: 51px; }
+      .hero::after { right: 0; }
+      .weekbar { margin-top: 23px; }
+      .days { gap: 3px; }
+      .day-button { min-height: 58px; border-radius: 10px; }
+      .content-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
+      .card { padding: 20px; }
+      .checklist-card { order: -1; }
+    }
+
+    @media (max-width: 380px) {
+      .page { width: calc(100% - 20px); }
+      .hero-art { margin-right: 0; font-size: 43px; }
+      .hero { padding-right: 16px; padding-left: 17px; }
+      .day-label { font-size: 10px; }
+      .card { padding: 17px; }
+      .subject-list { gap: 7px; }
+      .subject-button { gap: 6px; padding-right: 7px; padding-left: 8px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">🎒</span><span>Balo Bạn Nhỏ</span></div>
+      <span class="local-label">Danh sách lưu trên máy</span>
+    </header>
+
+    <section class="hero" aria-labelledby="welcome-title">
+      <div class="hero-copy">
+        <p class="hero-eyebrow" id="today-label">HÔM NAY</p>
+        <h1 id="welcome-title">Sẵn sàng đến trường chưa?</h1>
+        <p class="hero-subtitle" id="hero-subtitle">Chọn môn học, mình giúp bạn soạn cặp nhé!</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">🎒</div>
+    </section>
+
+    <section aria-label="Chọn ngày đi học">
+      <div class="weekbar">
+        <div class="week-nav">
+          <button class="icon-button" id="previous-week" type="button" aria-label="Tuần trước">‹</button>
+          <h2 id="week-label"></h2>
+          <button class="icon-button" id="next-week" type="button" aria-label="Tuần sau">›</button>
+        </div>
+        <button class="today-button" id="go-today" type="button">Hôm nay</button>
+      </div>
+      <div class="days" id="days" role="group" aria-label="Các ngày trong tuần"></div>
+    </section>
+
+    <div class="content-grid">
+      <section class="card" aria-labelledby="subjects-title">
+        <div class="card-heading"><h2 id="subjects-title">Hôm nay học môn gì?</h2></div>
+        <p class="card-description">Chọn các môn có trong thời khóa biểu để gợi ý sách vở phù hợp.</p>
+        <div class="subject-list" id="subjects"></div>
+        <p class="schedule-note"><span aria-hidden="true">💡</span><span>Lựa chọn môn học được ghi nhớ theo từng thứ. Sách vở thay đổi theo thời khóa biểu của bạn.</span></p>
+      </section>
+
+      <section class="card checklist-card" aria-labelledby="checklist-title">
+        <div class="card-heading checklist-heading">
+          <h2 id="checklist-title">Đồ cần cho vào cặp</h2>
+          <span class="progress-count" id="progress-count" aria-live="polite"></span>
+        </div>
+        <p class="card-description" id="list-description"></p>
+        <div class="progress-track" id="progress-track" role="progressbar" aria-label="Tiến độ soạn cặp" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div id="packing-list"></div>
+        <form class="add-form" id="add-form">
+          <input id="custom-item" type="text" maxlength="60" placeholder="Thêm món đồ của bạn..." aria-label="Tên món đồ muốn thêm">
+          <button class="add-button" type="submit">+ Thêm</button>
+        </form>
+        <p class="notice" id="notice" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+    <p class="footer-note">Đừng quên kiểm tra thời khóa biểu và nhờ ba mẹ giúp nếu cần nhé 💜</p>
+  </main>
+
+  <script>
+    (() => {
+      const SUBJECTS = [
+        { id: "math", name: "Toán", icon: "📐", items: ["Sách giáo khoa Toán", "Vở ghi Toán"] },
+        { id: "literature", name: "Ngữ văn", icon: "📖", items: ["Sách giáo khoa Ngữ văn", "Vở ghi Ngữ văn"] },
+        { id: "english", name: "Tiếng Anh", icon: "🔤", items: ["Sách giáo khoa Tiếng Anh", "Vở bài tập Tiếng Anh"] },
+        { id: "science", name: "Khoa học", icon: "🔬", items: ["Sách giáo khoa Khoa học", "Vở ghi Khoa học"] },
+        { id: "history", name: "Lịch sử & Địa lý", icon: "🌏", items: ["Sách giáo khoa Lịch sử & Địa lý", "Vở ghi Lịch sử & Địa lý"] },
+        { id: "informatics", name: "Tin học", icon: "💻", items: ["Vở ghi Tin học"] },
+        { id: "art", name: "Mỹ thuật", icon: "🎨", items: ["Vở vẽ", "Hộp bút màu"] },
+        { id: "pe", name: "Thể dục", icon: "⚽", items: ["Đồng phục thể dục", "Giày thể thao"] }
+      ];
+      const ESSENTIALS = [
+        { id: "water", name: "Bình nước" },
+        { id: "pencil-case", name: "Hộp bút" }
+      ];
+      const DEFAULT_SCHEDULES = {
+        0: [],
+        1: ["math", "literature", "english"],
+        2: ["math", "science", "pe"],
+        3: ["literature", "informatics", "art"],
+        4: ["math", "english", "science"],
+        5: ["literature", "history", "pe"],
+        6: ["math", "english"]
+      };
+      const STORAGE_KEY = "balo-ban-nho-v1";
+      const DAY_NAMES = ["Chủ nhật", "Thứ hai", "Thứ ba", "Thứ tư", "Thứ năm", "Thứ sáu", "Thứ bảy"];
+      const DAY_SHORT = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+      let announcement = "";
+
+      function isRecord(value) {
+        return value !== null && typeof value === "object" && !Array.isArray(value);
+      }
+
+      function loadState() {
+        const fresh = () => ({
+          schedules: Object.fromEntries(Object.entries(DEFAULT_SCHEDULES).map(([day, subjects]) => [day, [...subjects]])),
+          checklists: {},
+          customItems: {}
+        });
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (!stored) return fresh();
+          const parsed = JSON.parse(stored);
+          if (!isRecord(parsed) || !isRecord(parsed.schedules) || !isRecord(parsed.checklists) || !isRecord(parsed.customItems)) {
+            throw new Error("Dữ liệu đã lưu không đúng định dạng.");
+          }
+          const schedules = {};
+          for (let day = 0; day < 7; day += 1) {
+            const value = parsed.schedules[day];
+            schedules[day] = Array.isArray(value)
+              ? [...new Set(value.filter((id) => SUBJECTS.some((subject) => subject.id === id)))]
+              : [...DEFAULT_SCHEDULES[day]];
+          }
+          const cleanDateMap = (map, transform) => Object.fromEntries(
+            Object.entries(map)
+              .filter(([date, value]) => /^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(value))
+              .map(([date, value]) => [date, transform(value)])
+          );
+          const checklists = cleanDateMap(parsed.checklists, (items) =>
+            [...new Set(items.filter((id) => typeof id === "string"))]);
+          const customItems = cleanDateMap(parsed.customItems, (items) =>
+            items.filter((item) => isRecord(item) && typeof item.id === "string" && typeof item.name === "string")
+              .map((item) => ({ id: item.id, name: item.name.slice(0, 60) })));
+          return { schedules, checklists, customItems };
+        } catch (error) {
+          announcement = "Không đọc được dữ liệu đã lưu; danh sách mặc định sẽ được dùng. " + error.message;
+          return fresh();
+        }
+      }
+
+      let state = loadState();
+      const today = new Date();
+      let weekOffset = 0;
+      let selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const byId = (id) => document.getElementById(id);
+
+      function dateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
+      function startOfWeek(date, offset) {
+        const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7) + offset * 7);
+        return monday;
+      }
+
+      function formatDate(date, options) {
+        return new Intl.DateTimeFormat("vi-VN", options).format(date);
+      }
+
+      function showNotice(message) {
+        byId("notice").textContent = message;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          showNotice("");
+        } catch (error) {
+          showNotice("Không thể lưu thay đổi vào trình duyệt. Vui lòng kiểm tra cài đặt lưu trữ.");
+        }
+      }
+
+      function getCurrentItems() {
+        const day = selectedDate.getDay();
+        const subjectIds = state.schedules[day] || [];
+        const subjectItems = subjectIds.flatMap((id) => {
+          const subject = SUBJECTS.find((entry) => entry.id === id);
+          return subject ? subject.items.map((name, index) => ({ id: `${id}-${index}`, name })) : [];
+        });
+        const personalItems = (state.customItems[dateKey(selectedDate)] || [])
+          .map((item) => ({ ...item, personal: true }));
+        return [...ESSENTIALS, ...subjectItems, ...personalItems];
+      }
+
+      function renderDays() {
+        const weekStart = startOfWeek(today, weekOffset);
+        const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6);
+        byId("week-label").textContent = `${formatDate(weekStart, { day: "numeric", month: "short" })} – ${formatDate(weekEnd, { day: "numeric", month: "short", year: "numeric" })}`;
+        const selectedKey = dateKey(selectedDate);
+        byId("days").innerHTML = Array.from({ length: 7 }, (_, index) => {
+          const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + index);
+          const current = dateKey(date) === dateKey(today);
+          const selected = dateKey(date) === selectedKey;
+          return `<button class="day-button${current ? " is-today" : ""}" type="button" data-date="${dateKey(date)}" aria-pressed="${selected}" aria-label="${DAY_NAMES[date.getDay()]}, ${formatDate(date, { day: "numeric", month: "long" })}${current ? ", hôm nay" : ""}">
+            <span class="day-label">${DAY_SHORT[date.getDay()]}</span><span class="day-number">${date.getDate()}</span>
+          </button>`;
+        }).join("");
+      }
+
+      function renderSubjects() {
+        const schedule = state.schedules[selectedDate.getDay()] || [];
+        byId("subjects").innerHTML = SUBJECTS.map((subject) => {
+          const selected = schedule.includes(subject.id);
+          return `<button class="subject-button" type="button" data-subject="${subject.id}" aria-pressed="${selected}">
+            <span class="subject-icon" aria-hidden="true">${subject.icon}</span><span class="subject-name">${subject.name}</span>
+          </button>`;
+        }).join("");
+      }
+
+      function renderChecklist() {
+        const dayItems = getCurrentItems();
+        const checked = new Set(state.checklists[dateKey(selectedDate)] || []);
+        const done = dayItems.filter((item) => checked.has(item.id)).length;
+        const total = dayItems.length;
+        const percentage = total ? Math.round((done / total) * 100) : 0;
+        const isSunday = selectedDate.getDay() === 0;
+        const dateText = formatDate(selectedDate, { weekday: "long", day: "numeric", month: "long" });
+
+        byId("today-label").textContent = dateText.toLocaleUpperCase("vi-VN");
+        byId("hero-subtitle").textContent = isSunday
+          ? "Chủ nhật rồi, nghỉ ngơi và nạp năng lượng nhé!"
+          : done === total
+            ? "Tuyệt vời! Cặp đã sẵn sàng, chúc bạn một ngày vui!"
+            : "Chọn môn học, mình giúp bạn soạn cặp nhé!";
+        byId("list-description").textContent = isSunday
+          ? "Bạn có thể chuẩn bị trước vài món đồ cần thiết."
+          : "Tích vào từng món khi đã cho vào cặp.";
+        byId("progress-count").textContent = `${done}/${total} món`;
+        byId("progress-fill").style.width = `${percentage}%`;
+        byId("progress-track").setAttribute("aria-valuenow", String(percentage));
+
+        if (!total) {
+          byId("packing-list").innerHTML = '<p class="empty-state">Hôm nay chưa có món đồ nào. Thêm món bạn muốn chuẩn bị nhé!</p>';
+          return;
+        }
+
+        const sections = [
+          { title: "Đồ dùng hằng ngày", items: dayItems.filter((item) => ESSENTIALS.some((essential) => essential.id === item.id)) },
+          { title: "Sách vở theo môn", items: dayItems.filter((item) => !ESSENTIALS.some((essential) => essential.id === item.id) && !item.personal) },
+          { title: "Đồ của bạn", items: dayItems.filter((item) => item.personal) }
+        ].filter((section) => section.items.length);
+
+        byId("packing-list").innerHTML = sections.map((section) => `
+          <p class="list-label">${section.title}</p>
+          <div class="item-list">${section.items.map((item) => `
+            <label class="packing-item">
+              <input type="checkbox" data-item="${item.id}" ${checked.has(item.id) ? "checked" : ""}>
+              <span class="item-name">${escapeHtml(item.name)}</span>
+            </label>`).join("")}
+          </div>`).join("") + (!isSunday && !(state.schedules[selectedDate.getDay()] || []).length
+            ? '<p class="empty-state">Chọn môn học ở bên trái để mình gợi ý thêm sách vở nhé.</p>'
+            : "");
+      }
+
+      function escapeHtml(value) {
+        return value.replace(/[&<>"']/g, (character) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+        })[character]);
+      }
+
+      function render() {
+        renderDays();
+        renderSubjects();
+        renderChecklist();
+        if (announcement) {
+          showNotice(announcement);
+          announcement = "";
+        }
+      }
+
+      byId("previous-week").addEventListener("click", () => {
+        weekOffset -= 1;
+        selectedDate = startOfWeek(today, weekOffset);
+        render();
+      });
+
+      byId("next-week").addEventListener("click", () => {
+        weekOffset += 1;
+        selectedDate = startOfWeek(today, weekOffset);
+        render();
+      });
+
+      byId("go-today").addEventListener("click", () => {
+        weekOffset = 0;
+        selectedDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        render();
+      });
+
+      byId("days").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-date]");
+        if (!button) return;
+        selectedDate = new Date(`${button.dataset.date}T12:00:00`);
+        render();
+      });
+
+      byId("subjects").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-subject]");
+        if (!button) return;
+        const key = String(selectedDate.getDay());
+        const selected = state.schedules[key] || [];
+        state.schedules[key] = selected.includes(button.dataset.subject)
+          ? selected.filter((id) => id !== button.dataset.subject)
+          : [...selected, button.dataset.subject];
+        saveState();
+        render();
+      });
+
+      byId("packing-list").addEventListener("change", (event) => {
+        const checkbox = event.target.closest("[data-item]");
+        if (!checkbox) return;
+        const key = dateKey(selectedDate);
+        const checked = new Set(state.checklists[key] || []);
+        if (checkbox.checked) checked.add(checkbox.dataset.item);
+        else checked.delete(checkbox.dataset.item);
+        state.checklists[key] = [...checked];
+        saveState();
+        renderChecklist();
+      });
+
+      byId("add-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = byId("custom-item");
+        const name = input.value.trim();
+        if (!name) {
+          showNotice("Nhập tên món đồ trước khi thêm nhé.");
+          input.focus();
+          return;
+        }
+        const key = dateKey(selectedDate);
+        const items = state.customItems[key] || [];
+        if (items.some((item) => item.name.toLocaleLowerCase("vi-VN") === name.toLocaleLowerCase("vi-VN"))) {
+          showNotice("Món đồ này đã có trong danh sách rồi.");
+          input.focus();
+          return;
+        }
+        state.customItems[key] = [...items, { id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, name }];
+        saveState();
+        input.value = "";
+        renderChecklist();
+        input.focus();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
