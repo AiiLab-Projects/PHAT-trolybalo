@@ -179,6 +179,15 @@
     .add-button { flex: 0 0 auto; padding: 0 13px; border: 0; border-radius: 10px; background: var(--purple); color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
     .add-button:hover { background: var(--purple-dark); }
     .notice { min-height: 17px; margin: 10px 0 0; color: #a14c3a; font-size: 11px; }
+    .rules-card { margin-top: 17px; }
+    .decision-table-wrap { overflow-x: auto; margin-top: 21px; border: 1px solid var(--line); border-radius: 12px; }
+    .decision-table { width: 100%; min-width: 580px; border-collapse: collapse; background: #fff; font-size: 12px; line-height: 1.5; text-align: left; }
+    .decision-table caption { padding: 13px 14px; color: var(--ink); font-size: 14px; font-weight: 700; text-align: left; }
+    .decision-table th, .decision-table td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
+    .decision-table thead th { background: #faf9ff; color: #696a80; font-size: 11px; font-weight: 750; }
+    .decision-table tbody th { width: 24%; color: #55576d; font-weight: 650; }
+    .decision-table tbody tr:nth-child(even) { background: #fcfcfe; }
+    .decision-table td:last-child { color: #46475e; }
     .footer-note { margin: 18px 0 0; color: #9292a2; font-size: 11px; text-align: center; }
 
     @media (max-width: 680px) {
@@ -193,6 +202,8 @@
       .content-grid { grid-template-columns: 1fr; gap: 12px; margin-top: 14px; }
       .card { padding: 20px; }
       .checklist-card { order: -1; }
+      .rules-card { margin-top: 12px; }
+      .decision-table-wrap { margin-top: 12px; }
     }
 
     @media (max-width: 380px) {
@@ -263,6 +274,20 @@
         <p class="notice" id="notice" role="status" aria-live="polite"></p>
       </section>
     </div>
+
+    <section class="card rules-card" aria-labelledby="decision-title">
+      <div class="card-heading"><h2 id="decision-title">Hôm nay mang gì đi học?</h2></div>
+      <p class="card-description">Đầu vào là môn học. Mỗi môn là một giá trị; luôn nhớ mang bình nước và hộp bút.</p>
+      <div class="decision-table-wrap">
+        <table class="decision-table">
+          <caption>Bảng quyết định theo môn học — 9 giá trị đầu vào, gồm 8 môn và không có môn học</caption>
+          <thead>
+            <tr><th scope="col">Đầu vào: môn học</th><th scope="col">Kết quả: đồ cần mang</th></tr>
+          </thead>
+          <tbody id="decision-rows"></tbody>
+        </table>
+      </div>
+    </section>
     <p class="footer-note">Đừng quên kiểm tra thời khóa biểu và nhờ ba mẹ giúp nếu cần nhé 💜</p>
   </main>
 
@@ -455,6 +480,17 @@
             : "");
       }
 
+      function renderDecisionTable() {
+        const rows = [
+          { name: "Không có môn học", items: [] },
+          ...SUBJECTS.map((subject) => ({ name: subject.name, items: subject.items }))
+        ];
+        byId("decision-rows").innerHTML = rows.map((row) => {
+          const items = [...ESSENTIALS.map((item) => item.name), ...row.items];
+          return `<tr><th scope="row">${escapeHtml(row.name)}</th><td>${items.map(escapeHtml).join(", ")}</td></tr>`;
+        }).join("");
+      }
+
       function escapeHtml(value) {
         return value.replace(/[&<>"']/g, (character) => ({
           "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
@@ -465,6 +501,7 @@
         renderDays();
         renderSubjects();
         renderChecklist();
+        renderDecisionTable();
         if (announcement) {
           showNotice(announcement);
           announcement = "";
